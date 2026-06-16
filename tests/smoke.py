@@ -122,6 +122,9 @@ def test_audio_devices():
             ok(f"output: {out_info['name']} ({int(out_info['defaultSampleRate'])}Hz)")
         finally:
             pa.terminate()
+    except OSError as e:
+        # Headless / CI environment with no audio hardware — not a code bug.
+        print(f"  \033[33m SKIP \033[0m no audio device ({e})")
     except Exception as e:
         fail("PyAudio device query", e)
 
@@ -256,6 +259,8 @@ def test_pipeline_build(api_key):
             ok("pipeline graph builds (mic + speaker + Silero + STT + LLM + TTS)")
         finally:
             pa.terminate()
+    except OSError as e:
+        print(f"  \033[33m SKIP \033[0m no audio device ({e})")
     except Exception as e:
         fail("Pipeline build", e)
 

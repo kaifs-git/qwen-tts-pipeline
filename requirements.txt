@@ -15,7 +15,3 @@ loguru>=0.7.0
 # local box without CUDA to save ~3 GB venv bloat.
 # qwen-tts>=0.1.0
 
-# Legacy ad-hoc loop (main.py removed in Phase A1) — deps left until next sweep
-sounddevice>=0.4.7
-pygame>=2.1.0
-scipy>=1.11.0

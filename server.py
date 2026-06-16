@@ -61,9 +61,9 @@ load_dotenv()
 TTS_BACKENDS = ("edge", "mock-megakernel", "megakernel")
 
 
-def build_tts(name: str):
+def build_tts(name: str, voice: str):
     if name == "edge":
-        return EdgeTTSService(voice="en-US-AriaNeural")
+        return EdgeTTSService(voice=voice)
     if name == "mock-megakernel":
         return MegakernelTTSService(backend=MockTalkerBackend())
     if name == "megakernel":
@@ -82,7 +82,7 @@ SYSTEM_PROMPT = (
 )
 
 
-async def main(tts_backend: str):
+async def main(tts_backend: str, voice: str):
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         logger.error("GROQ_API_KEY not set — add it to .env")
@@ -101,7 +101,7 @@ async def main(tts_backend: str):
 
     stt = GroqSTTService(api_key=api_key)
     llm = GroqLLMService(api_key=api_key, model="llama-3.3-70b-versatile")
-    tts = build_tts(tts_backend)
+    tts = build_tts(tts_backend, voice)
 
     # Pipecat 1.2.x: universal LLMContext + LLMContextAggregatorPair replace the
     # removed OpenAILLMContext / llm.create_context_aggregator().
@@ -152,5 +152,10 @@ if __name__ == "__main__":
         default="edge",
         help="TTS backend (default: edge)",
     )
+    parser.add_argument(
+        "--voice",
+        default="en-US-AriaNeural",
+        help="Edge-TTS voice name (default: en-US-AriaNeural, only applies to --tts edge)",
+    )
     args = parser.parse_args()
-    asyncio.run(main(args.tts))
+    asyncio.run(main(args.tts, args.voice))
